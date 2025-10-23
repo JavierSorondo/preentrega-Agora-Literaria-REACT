@@ -1,0 +1,60 @@
+/* --------------------
+   Estilos del Contenedor Principal
+   -------------------- */
+.catalogo-container {
+    padding: 40px 60px;
+    background-color: #f7f3e8; /* Fondo de papel crema */
+    min-height: 80vh; /* Para que la página tenga un tamaño mínimo */
+    font-family: 'Georgia', serif; 
+    color: #4b3832;
+}
+
+.section-title {
+    font-size: 2.2em;
+    font-weight: 700;
+    color: #4b3832;
+    text-align: center;
+    margin-bottom: 40px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #dcd7c9;
+}
+
+/* --------------------
+   Estilos de la Rejilla (Grid)
+   -------------------- */
+.libros-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    justify-items: center;
+    padding: 20px 0;
+}
+
+/* --------------------
+   Estados de Carga y Error
+   -------------------- */
+.catalogo-container.loading p {
+    text-align: center;
+    font-size: 1.2em;
+    color: #a39b8b;
+    font-style: italic;
+}
+
+.catalogo-container.error .error-message {
+    text-align: center;
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #c93b3b;
+}
+
+/* Media Query para pantallas más pequeñas */
+@media (max-width: 768px) {
+    .catalogo-container {
+        padding: 20px 15px;
+    }
+    
+    .section-title {
+        font-size: 1.8em;
+        margin-bottom: 30px;
+    }
+}

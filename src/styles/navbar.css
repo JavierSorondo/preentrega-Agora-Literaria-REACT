@@ -1,0 +1,112 @@
+/* --------------------
+   Estilos Generales
+   -------------------- */
+.navbar-container {
+    background-color: #f7f3e8; /* Un color crema suave, como papel antiguo */
+    border-bottom: 2px solid #a39b8b; /* Un borde sutil para definir el espacio */
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between; /* Alinea el título y la navegación */
+    align-items: center;
+    font-family: 'Georgia', serif; /* Una fuente clásica para el cuerpo */
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); /* Sombra moderna sutil */
+}
+
+/* --------------------
+   Estilo del Título (ÁGORA LITERARIA)
+   -------------------- */
+.navbar-container h1 {
+    margin: 0;
+    color: #4b3832; /* Tono marrón oscuro, como tinta o cuero */
+    font-size: 2.2em;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    /* Fuente que evoca lo clásico/formal, si se puede importar */
+    /* font-family: 'Playfair Display', serif; */ 
+}
+
+/* --------------------
+   Estilo de la Navegación
+   -------------------- */
+nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex; /* Distribuye los enlaces horizontalmente */
+    gap: 25px; /* Espacio moderno entre enlaces */
+}
+
+/* --------------------
+   Estilo de los Elementos de Lista
+   -------------------- */
+nav ul li {
+    display: inline;
+}
+
+/* --------------------
+   Estilo de los Enlaces (Link)
+   -------------------- */
+nav ul li a {
+    text-decoration: none;
+    color: #5d524d; /* Un gris-marrón elegante */
+    font-size: 1.1em;
+    font-weight: 500;
+    padding: 5px 0;
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+/* Efecto Hover Moderno: Subrayado sutil que se despliega */
+nav ul li a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    display: block;
+    margin-top: 5px;
+    right: 0;
+    background: #4b3832; /* Color de acento */
+    transition: width 0.4s ease;
+}
+
+nav ul li a:hover {
+    color: #4b3832; /* Oscurece el texto en hover */
+}
+
+nav ul li a:hover::after {
+    width: 100%;
+    left: 0;
+    background: #4b3832; /* El subrayado se extiende */
+}
+
+/* Estilo para el enlace activo (opcional, requiere lógica en React) */
+.active-link {
+    font-weight: 700;
+    color: #4b3832 !important;
+}
+
+.active-link::after {
+    width: 100% !important;
+    background: #4b3832 !important;
+}
+
+/* --------------------
+   Media Queries (Ajuste Responsivo Básico)
+   -------------------- */
+@media (max-width: 900px) {
+    .navbar-container {
+        flex-direction: column;
+        text-align: center;
+        padding: 15px 20px;
+    }
+
+    .navbar-container h1 {
+        margin-bottom: 15px;
+    }
+
+    nav ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+}
