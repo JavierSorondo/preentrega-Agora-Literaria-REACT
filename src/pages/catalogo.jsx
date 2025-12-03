@@ -1,111 +1,114 @@
-import React, { useState, useEffect } from 'react';
-import BookCard from './BookCard';
-import SolicitudesDescarga from './solicitudesDescarga'; // Ahora es el Modal
+import React, { useState, useMemo } from 'react';
+import useLibros from '../useLibros.js';
+import BookCard from './bookcard.jsx';
 import '../styles/Catalogo.css'; 
 
-// URL de la API de MockAPI
-const LIBROS_API_URL = 'https://68ebb9b076b3362414ce7c05.mockapi.io/Libros';
+const LIBROS_POR_PAGINA = 12; // 4 columnas * 3 filas
 
+const ordenarLibros = (libros, criterio) => {
+    if (!libros || !criterio) return libros;// Si no hay criterio o libros, devuelve la lista original
 
-function DownloadIcon({ count, onIconClick }) {
-    if (count === 0) {
-        return null; // No mostrar nada si la lista está vacía
-    }
-
-    return (
-        <button className="download-icon-btn" onClick={onIconClick} title="Solicitudes de Descarga">
-            {/* Ícono y contador de descargas solicitadas*/}
-            <span className="icon-text">📚</span> 
-            <span className="download-count">{count}</span>
-        </button>
-    );
-}
-
-function ListaLibros({ agregarASolicitudes }) {
-    const [libros, setLibros] = useState([]);
-    const [cargando, setCargando] = useState(true);
-    const [error, setError] = useState(null);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        const signal = controller.signal;
-
-        const fetchLibros = async () => {
-            try {
-                const response = await fetch(LIBROS_API_URL, { signal });
-                if (!response.ok) {
-                    throw new Error(`Error en la red: ${response.status} ${response.statusText}`);
-                }
-                const data = await response.json();
-                setLibros(data);
-                setError(null);
-            } catch (err) {
-                if (err.name !== 'AbortError') {
-                    setError("Lo sentimos, no pudimos cargar el catálogo de libros.");
-                }
-            } finally {
-                setCargando(false);
-            }
-        };
-
-        fetchLibros();
-        return () => {
-            controller.abort();
-        };
-    }, []);
-
-    if (cargando) return <p className="catalogo-loading">Cargando clásicos literarios...</p>;
-    if (error) return <p className="catalogo-error">❌ Error: {error}</p>;
-
-    return (
-        <div className="catalogo-content">
-            <h2 className="section-title">Obras Disponibles</h2>
-            
-            <div className="libros-grid">
-                {libros.map((libro) => (
-                    <BookCard 
-                        key={libro.id} 
-                        book={libro} 
-                        onSolicitarDescarga={() => agregarASolicitudes(libro)}
-                    />
-                ))}
-            </div>
-        </div>
-    );
-}
-
-
-function Catalogo() {
-    const [solicitudes, setSolicitudes] = useState([]);
-    const [isModalOpen, setIsModalOpen] = useState(false); 
-
-    const agregarASolicitudes = (libro) => {
-        if (!solicitudes.find(s => s.id === libro.id)) {
-            setSolicitudes([...solicitudes, libro]);
-        } else {
-            alert(`"${libro.titulo}" ya está en su lista de solicitudes.`);
-        }
-    };
+    const listaOrdenada = [...libros]; // Crear una copia para evitar mutación directa
     
-    const openModal = () => setIsModalOpen(true);
-    const closeModal = () => setIsModalOpen(false);
+    listaOrdenada.sort((a, b) => {
+        switch (criterio) {
+            case 'titulo':
+                return a.titulo.localeCompare(b.titulo);
+            case 'autor':
+                return a.autor.localeCompare(b.autor);
+            case 'id':
+                // Ordenar por ID (fecha de subida)
+                return a.id - b.id;
+            default:
+                return 0;
+        }
+    });
+    return listaOrdenada;
+};
 
+function Catalogo({ agregarASolicitudes }) {
+    const { libros, cargando, error } = useLibros();
+    
+    // 🔑 ESTADOS DE PAGINACIÓN Y ORDENAMIENTO
+    const [paginaActual, setPaginaActual] = useState(1);
+    const [criterioOrdenamiento, setCriterioOrdenamiento] = useState('id'); // ID por defecto
+
+    // 🔑 LÓGICA DE ORDENAMIENTO Y PAGINACIÓN (usando useMemo para optimización)
+    const librosOrdenados = useMemo(() => {
+        return ordenarLibros(libros, criterioOrdenamiento);
+    }, [libros, criterioOrdenamiento]);
+
+    // Cálculo de la paginación
+    const indiceInicio = (paginaActual - 1) * LIBROS_POR_PAGINA;
+    const indiceFin = indiceInicio + LIBROS_POR_PAGINA;
+    const librosEnPagina = librosOrdenados.slice(indiceInicio, indiceFin);
+    const totalPaginas = Math.ceil(librosOrdenados.length / LIBROS_POR_PAGINA);
+
+
+    if (cargando) return <p className="catalogo-loading">Cargando catálogo...</p>;
+    if (error) return <p className="catalogo-error">Error al cargar el catálogo: {error.message}</p>;
+
+    // -----------------------------------------------------
+    // Renderizado (sustituimos ListaLibros por el JSX directo)
+    // -----------------------------------------------------
     return (
         <div className="catalogo-container">
             
-            <DownloadIcon 
-                count={solicitudes.length} 
-                onIconClick={openModal} 
-            />
+            {/* 1. CONTROLES DE ORDENAMIENTO */}
+            <div className="catalogo-controles">
+                <label htmlFor="ordenar">Ordenar por:</label>
+                <select 
+                    id="ordenar" 
+                    value={criterioOrdenamiento} 
+                    onChange={(e) => {
+                        setCriterioOrdenamiento(e.target.value);
+                        setPaginaActual(1); // Resetear a la página 1 al cambiar el orden
+                    }}
+                    className="select-ordenar"
+                >
+                    <option value="id">Más Recientes (ID)</option>
+                    <option value="titulo">Título (A-Z)</option>
+                    <option value="autor">Autor (A-Z)</option>
+                </select>
+            </div>
 
-            <ListaLibros agregarASolicitudes={agregarASolicitudes} />
-            
-            <SolicitudesDescarga 
-                solicitudes={solicitudes} 
-                setSolicitudes={setSolicitudes}
-                isModalOpen={isModalOpen}
-                closeModal={closeModal}
-            />
+
+            {/* 2. GRILLA DE LIBROS (Paginada y Ordenada) */}
+            <div className="libros-grid">
+                {librosEnPagina.map(libro => (
+                    <BookCard 
+                        key={libro.id}
+                        book={libro}
+                        onSolicitarDescarga={() => agregarASolicitudes(libro)} 
+                    />
+                ))}
+            </div>
+
+
+            {/* 3. CONTROLES DE PAGINACIÓN */}
+            {totalPaginas > 1 && (
+                <div className="paginacion-controles">
+                    <button
+                        onClick={() => setPaginaActual(p => p - 1)}
+                        disabled={paginaActual === 1}
+                        className="btn-paginacion"
+                    >
+                        ← Anterior
+                    </button>
+                    
+                    <span className="info-paginacion">
+                        Página {paginaActual} de {totalPaginas}
+                    </span>
+
+                    <button
+                        onClick={() => setPaginaActual(p => p + 1)}
+                        disabled={paginaActual === totalPaginas}
+                        className="btn-paginacion"
+                    >
+                        Siguiente →
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

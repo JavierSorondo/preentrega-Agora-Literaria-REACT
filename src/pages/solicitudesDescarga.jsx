@@ -1,66 +1,99 @@
-import React from 'react';
-import { useState } from 'react';
-import '../styles/solicitudesDescarga.css'; 
+import React, { useMemo } from "react";
+import { useAuth } from "../authContext";
+import "../styles/solicitudesDescarga.css";
+import { toast } from "react-toastify";
 
-function SolicitudesDescarga({ solicitudes, setSolicitudes, isModalOpen, closeModal }) {
-    
-    const removerDeSolicitudes = (idLibro) => {
-        const nuevaLista = solicitudes.filter(libro => libro.id !== idLibro);
-        setSolicitudes(nuevaLista);
-    };
+export default function SolicitudesDescarga({
+    libros = [],
+    isModalOpen,
+    closeModal
+}) {
+    const { requests, removeRequest, clearRequests } = useAuth();
 
-    const confirmarDescarga = () => {
-        if (solicitudes.length === 0) {
-            alert("Su lista de solicitudes está vacía.");
-            return;
+    const librosSolicitados = useMemo(() => {
+        return requests
+            .map((id) => libros.find((l) => String(l.id) === String(id)))
+            .filter(Boolean);
+    }, [requests, libros]);
+
+    const handleRemove = async (id) => {
+        const res = await removeRequest(id);
+        if (res.ok) {
+            toast.success("Elemento eliminado del carrito", {
+                position: "top-center",
+                autoClose: 1800,
+                theme: "colored",
+            });
+        } else {
+            toast.error(res.message || "Error al eliminar");
         }
-        const titulos = solicitudes.map(libro => `"${libro.titulo}"`).join(', ');
-        alert(`Descarga simulada de: ${titulos}. La lista se ha vaciado.`);
-        setSolicitudes([]);
-        closeModal();
     };
 
-    if (!isModalOpen) {
-        return null; // NO renderiza nada si el modal está cerrado
-    }
+    const handleDownload = async () => {
+        const res = await clearRequests();
+        if (res.ok) {
+            toast.success("Descarga realizada y carrito vaciado", {
+                position: "top-center",
+                autoClose: 2000,
+                theme: "colored",
+            });
+            closeModal();
+        } else {
+            toast.error(res.message || "Error al vaciar carrito");
+        }
+    };
+
+    if (!isModalOpen) return null;
 
     return (
         <div className="modal-overlay" onClick={closeModal}>
-            <div 
-                className="solicitudes-modal-content" 
-                onClick={(e) => e.stopPropagation()} 
+            <div
+                className="solicitudes-modal-content"
+                onClick={(e) => e.stopPropagation()}
             >
-                <button className="modal-close-btn" onClick={closeModal}>✕</button>
-                <h3>Ha seleccionado {solicitudes.length} obras:</h3>
+                {/* Botón de cierre en la esquina */}
+                <button className="modal-close-btn" onClick={closeModal}>
+                    ×
+                </button>
 
-                {solicitudes.length === 0 ? (
-                    <p className="solicitudes-vacio">
-                        Aún no ha solicitado la descarga de ningún libro.
-                    </p>
-                ) : (
-                    <div className="solicitudes-lista">
-                        {solicitudes.map((libro) => (
-                            <div key={libro.id} className="solicitud-item">
-                                <span className="solicitud-titulo">{libro.titulo} por {libro.autor}</span>
+                <h3>Solicitudes de descarga</h3>
 
-                                <button 
-                                    className="btn-remover"
-                                    onClick={() => removerDeSolicitudes(libro.id)}
-                                >
-                                    Quitar
-                                </button>
-                            </div>
-                        ))}
-                        
+                {librosSolicitados.length > 0 ? (
+                    <>
+                        <ul>
+                            {librosSolicitados.map((libro) => (
+                                <li key={libro.id} className="solicitud-item">
+                                    <span className="solicitud-titulo">
+                                        {libro.titulo} — {libro.autor}
+                                    </span>
+
+                                    <button
+                                        onClick={() => handleRemove(libro.id)}
+                                        className="btn-remover"
+                                    >
+                                        Quitar
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+
                         <div className="solicitudes-acciones">
-                            {/* Botón para iniciar la descarga y limpiar el carrito */}
-                            <button 
-                                className="btn-confirmar"
-                                onClick={confirmarDescarga}
-                            >
-                                Iniciar la Descarga
+                            <button className="btn-confirmar" onClick={handleDownload}>
+                                Descargar y Vaciar
                             </button>
                         </div>
+                    </>
+                ) : (
+                    <div className="solicitudes-vacio">
+                        No hay solicitudes.
+                        <br />
+                        <button
+                            className="btn-remover"
+                            style={{ marginTop: "10px" }}
+                            onClick={closeModal}
+                        >
+                            Cerrar
+                        </button>
                     </div>
                 )}
             </div>
@@ -68,4 +101,3 @@ function SolicitudesDescarga({ solicitudes, setSolicitudes, isModalOpen, closeMo
     );
 }
 
-export default SolicitudesDescarga;

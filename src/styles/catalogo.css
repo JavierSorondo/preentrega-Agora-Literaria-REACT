@@ -30,6 +30,60 @@
     padding: 20px 0;
 }
 
+.catalogo-controles {
+    display: flex;
+    justify-content: flex-end; /* Alinear a la derecha */
+    align-items: center;
+    padding: 10px 0;
+    font-size: 1em;
+    color: #5d524d;
+}
+
+.select-ordenar {
+    padding: 8px 10px;
+    margin-left: 10px;
+    border: 1px solid #a39b8b;
+    border-radius: 4px;
+    background-color: white;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* Estilos de Paginación */
+.paginacion-controles {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-top: 30px;
+    margin-bottom: 50px;
+}
+
+.btn-paginacion {
+    background-color: #8b7569;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-paginacion:hover:not(:disabled) {
+    background-color: #4b3832;
+}
+
+.btn-paginacion:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+.info-paginacion {
+    font-size: 1.1em;
+    color: #5d524d;
+    font-weight: 500;
+}
+
 /* --------------------
    Estados de Carga y Error
    -------------------- */

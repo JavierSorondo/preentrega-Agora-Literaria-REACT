@@ -36,7 +36,7 @@ function BookCard({ book, onSolicitarDescarga }) {
 
         <div className="button-group">
           
-          <Link to={`/reseñas/${id}`} className="btn btn-review">
+          <Link to={`/resenas/${book.id}`} className="btn btn-review">
             Reseña
           </Link>
           
